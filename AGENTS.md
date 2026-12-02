@@ -24,8 +24,9 @@ fork, not to everyone who forks this repository.
 ## Stack
 
 - TypeScript, Vite and plain HTML canvas. No UI framework.
-- Vitest for game logic. No browser tests: they need system packages the cloud
-  machine doesn't have.
+- Vitest for game logic. No browser tests: that is this repository's test and
+  dependency policy, not a limit of the cloud machine. Browser flows are checked
+  by hand and reported as Passed, Failed or Unverified.
 - Scores live in the browser (local storage) behind `src/carnival/scores.ts`.
 - No native dependencies, and nothing that needs `sudo`. `npm ci` is the whole setup.
 
@@ -126,8 +127,9 @@ You often work on an issue with nobody around to answer questions.
   rules, and say which reading you picked in the pull request.
 - **Leave these alone** unless the issue asks for them: `.github/`, `tessl.json`,
   `.tessl/` and `package-lock.json`.
-- **Don't add dependencies.** `npm ci` has to stay quick, and the cloud machine
-  can't install system packages.
+- **Don't add dependencies.** `npm ci` has to stay quick and be the whole setup.
+  That is the repository's policy: the setup hook only runs `npm ci`, so don't
+  describe it as something the cloud machine can't do.
 - **Before you finish,** run `npm run format`, then `npm run check`, and make
   sure every README you touched still matches the code.
 - **In the pull request,** say what changed and how to try it, and end with
