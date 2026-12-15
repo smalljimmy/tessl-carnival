@@ -91,6 +91,14 @@ that `src/games/index.ts` finds.
   the midway shows about a game, such as scores, usually go there.
 - `src/midway/` is the map itself: layout, movement and drawing. Keep it plain 2D
   canvas so it stays fast on slow laptops.
+- In `src/midway/render.ts`, `boothBounds` and `propBounds` are more than drawing
+  hints: `midway.ts` uses them for clicks, the hover cursor and fading scenery in
+  front of the player. When you change what a booth or a clickable prop draws (a
+  sign's size or height, a game cart's sign, the billboard), update its bounds
+  from the same geometry. Keep the size and centre in one helper that both the
+  draw function and the bounds use, as `billboardFrame` and `BILLBOARD_SIGN` do
+  for `billboardBounds`, and map plane-local corners through the same 0.894 and
+  0.447 factors `onPlane` uses.
 
 ## House rules
 
