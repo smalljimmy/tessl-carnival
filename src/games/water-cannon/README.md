@@ -22,8 +22,8 @@ Your final score is saved to the carnival's score board when the game ends.
 
 ## Options
 
-Add `?shots=25` to the page URL to change the size of the tank, for example
-`http://localhost:5173/?shots=25#/play/water-cannon`.
+There are none. Every round starts with a full tank of 15 shots (`TANK_SIZE` in
+`game.ts`), and the page URL can't change it.
 
 ## Files
 
