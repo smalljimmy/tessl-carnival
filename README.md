@@ -1,15 +1,16 @@
 # Tessl Carnival
 
 [![AI DevCon NYC, 2 to 4 November 2026](https://img.shields.io/badge/AI%20DevCon%20NYC-2--4%20Nov%202026-e63946)](https://tessl.io/devcon?utm_source=github&utm_medium=readme&utm_campaign=tessl-carnival)
-[![Play the carnival](https://img.shields.io/badge/Play-the%20carnival-ffcc33)](https://tesslio.github.io/tessl-carnival/)
+[![Play the carnival](https://img.shields.io/badge/Play-the%20carnival-ffcc33)](https://smalljimmy.github.io/tessl-carnival/)
 [![Built with Tessl](https://img.shields.io/badge/Built%20with-Tessl-1b1035)](https://tessl.io/?utm_source=github&utm_medium=readme&utm_campaign=tessl-carnival)
 [![Join the Tessl Discord](https://img.shields.io/badge/Discord-Join%20us-5865F2?logo=discord&logoColor=white)](https://discord.com/invite/jbb2vHnHZQ?utm_source=github&utm_medium=readme&utm_campaign=tessl-carnival)
 [![MIT license](https://img.shields.io/badge/license-MIT-b9a9d9)](LICENSE)
 
 ![The Tessl Carnival midway: striped tents, a ferris wheel, a carousel and game booths along a path](docs/midway.jpg)
 
-**[Play the carnival](https://tesslio.github.io/tessl-carnival/)** in your browser, and see what other people's
-factories built in **[Show your carnival](https://github.com/tesslio/tessl-carnival/discussions/13)**.
+[Play the live carnival](https://smalljimmy.github.io/tessl-carnival/) or
+[try Ice Cream Bar directly](https://smalljimmy.github.io/tessl-carnival/#/play/ice-cream-bar).
+See what other people built in [Show your carnival](https://github.com/tesslio/tessl-carnival/discussions/13).
 
 Your coding agent writes code fast. Turning issues into pull requests, reviewing
 them and keeping the repo healthy still waits on you. This repo is where you
@@ -76,9 +77,8 @@ DeepMind, Meta, Netlify, Thoughtworks and Docker.
 
 ## The carnival
 
-The carnival is a small browser game. It ships with one game, the **water
-cannon**, and a midway you walk around: a sunny fairground with tents, rides and
-a booth for every game. Empty booths say "coming soon" until a game fills them.
+Walk the midway to play Water Cannon at its booth or choose a flavor at the
+Ice Cream Bar cart. Empty booths say "coming soon" until a game fills them.
 
 You grow your carnival by adding games through your factory. Each game lives in
 its own folder, and the midway finds it there, so a new game touches no shared
