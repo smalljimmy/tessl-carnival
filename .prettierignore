@@ -11,3 +11,8 @@ package-lock.json
 .vscode
 .github/skills
 tessl.json
+
+# Written by Tessl Launch runs
+.cloud-launch
+.local
+launch-result.json
