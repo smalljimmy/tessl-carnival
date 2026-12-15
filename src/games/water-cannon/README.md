@@ -5,8 +5,12 @@ Soak the targets on the three rails before your tank runs dry.
 ## How to play
 
 - Move the mouse to aim the cannon, and click to fire a shot of water.
+- Or use the keyboard: press Tab to focus the game, hold the left and right
+  arrow keys to turn the cannon, and press Space to fire. Each press of Space
+  fires one shot; holding it down does not fire more. The bindings are shown at
+  the top of the game while it has focus. Tab moves focus out of the game again.
 - You have 15 shots. The game ends when the tank is empty and the last shot has landed.
-- Click again on the game over screen to play another round.
+- Click, or press Enter, on the game over screen to play another round.
 
 ## Scoring
 
@@ -27,6 +31,7 @@ Add `?shots=25` to the page URL to change the size of the tank, for example
 
 ## Files
 
-- `game.ts`: the game logic (`createState`, `fire`, `step`, `scoreForHit`) and the
+- `game.ts`: the game logic (`createState`, `fire`, `step`, `scoreForHit`,
+  `turnAim`, `pressKey`) and the
   `waterCannon` entry, the default export the midway finds.
 - `game.test.ts`: tests for the game logic.

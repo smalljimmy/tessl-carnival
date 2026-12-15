@@ -5,8 +5,10 @@ import {
   createState,
   fire,
   isHit,
+  pressKey,
   scoreForHit,
   step,
+  turnAim,
   type Target,
 } from './game';
 
@@ -76,5 +78,41 @@ describe('water cannon', () => {
     const slow = scoreForHit({ ...target, speed: 60 });
     const fast = scoreForHit({ ...target, speed: -180 });
     expect(Math.max(fast, slow)).toBeGreaterThanOrEqual(slow);
+  });
+
+  it('spends one shot per Space press and none on key repeat', () => {
+    const state = createState();
+    const aim = { x: 400, y: 0 };
+    expect(pressKey(state, ' ', false, aim)).toBe('fired');
+    for (let i = 0; i < 20; i++) expect(pressKey(state, ' ', true, aim)).toBe('none');
+    expect(state.tank).toBe(TANK_SIZE - 1);
+    expect(pressKey(state, ' ', false, aim)).toBe('fired');
+    expect(state.tank).toBe(TANK_SIZE - 2);
+  });
+
+  it('asks for a fresh round on Enter only once the round is over', () => {
+    const state = createState();
+    const aim = { x: 400, y: 0 };
+    expect(pressKey(state, 'Enter', false, aim)).toBe('none');
+    state.phase = 'over';
+    expect(pressKey(state, 'Enter', true, aim)).toBe('none');
+    expect(pressKey(state, 'Enter', false, aim)).toBe('restart');
+    expect(pressKey(state, ' ', false, aim)).toBe('none');
+  });
+
+  it('turns the aim left and right with the arrow keys', () => {
+    const up = { x: CANNON.x, y: 0 };
+    expect(turnAim(up, -1, 0.1).x).toBeLessThan(CANNON.x);
+    expect(turnAim(up, 1, 0.1).x).toBeGreaterThan(CANNON.x);
+  });
+
+  it('keeps the aim above the cannon however long an arrow is held', () => {
+    for (const direction of [-1, 1]) {
+      const aim = turnAim({ x: CANNON.x, y: 0 }, direction, 60);
+      expect(aim.y).toBeLessThan(CANNON.y);
+      const state = createState();
+      fire(state, aim.x, aim.y);
+      expect(state.shots[0].vy).toBeLessThan(0);
+    }
   });
 });

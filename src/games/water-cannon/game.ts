@@ -11,6 +11,12 @@ const RAILS = [
   { y: 290, speed: 60, radius: 34 },
 ];
 const TARGETS_PER_RAIL = 3;
+/** How fast the arrow keys turn the cannon, in radians per second. */
+export const TURN_SPEED = Math.PI * 0.75;
+/** The cannon turns no lower than this far above the horizon, on either side. */
+const MIN_ELEVATION = Math.PI / 36;
+const AIM_DISTANCE = 300;
+export const KEY_HINT = '← → to aim, Space to fire';
 
 export interface Target {
   x: number;
@@ -80,6 +86,43 @@ export function fire(state: WaterCannonState, aimX: number, aimY: number): boole
   return true;
 }
 
+/**
+ * Turns the aim around the cannon: `direction` is -1 for left and 1 for right.
+ * The aim stays above the cannon.
+ */
+export function turnAim(
+  aim: { x: number; y: number },
+  direction: number,
+  dt: number,
+): { x: number; y: number } {
+  const angle = Math.atan2(Math.min(aim.y - CANNON.y, -1), aim.x - CANNON.x);
+  const turned = Math.min(
+    Math.max(angle + direction * TURN_SPEED * dt, -Math.PI + MIN_ELEVATION),
+    -MIN_ELEVATION,
+  );
+  return {
+    x: CANNON.x + Math.cos(turned) * AIM_DISTANCE,
+    y: CANNON.y + Math.sin(turned) * AIM_DISTANCE,
+  };
+}
+
+/**
+ * Handles a key press on the play surface. Space fires one shot, but never on
+ * key repeat, so holding it spends a single shot. Enter after the round asks
+ * for a fresh one.
+ */
+export function pressKey(
+  state: WaterCannonState,
+  key: string,
+  repeat: boolean,
+  aim: { x: number; y: number },
+): 'fired' | 'restart' | 'none' {
+  if (repeat) return 'none';
+  if (key === ' ' && fire(state, aim.x, aim.y)) return 'fired';
+  if (key === 'Enter' && state.phase === 'over') return 'restart';
+  return 'none';
+}
+
 /** Advances the game by `dt` seconds. */
 export function step(state: WaterCannonState, dt: number): void {
   for (const target of state.targets) {
@@ -114,6 +157,7 @@ function draw(
   ctx: CanvasRenderingContext2D,
   state: WaterCannonState,
   aim: { x: number; y: number },
+  focused: boolean,
 ) {
   const { colors } = theme;
 
@@ -183,6 +227,10 @@ function draw(
   ctx.fillText(`Score ${state.score}`, 16, HEIGHT - 20);
   ctx.textAlign = 'right';
   ctx.fillText(`Water ${state.tank}/${TANK_SIZE}`, WIDTH - 16, HEIGHT - 20);
+  ctx.fillStyle = colors.muted;
+  ctx.font = canvasFont('small');
+  ctx.textAlign = 'center';
+  ctx.fillText(focused ? KEY_HINT : 'Tab here to play with the keyboard', WIDTH / 2, 62);
 
   if (state.phase === 'over') {
     ctx.fillStyle = colors.background;
@@ -195,7 +243,13 @@ function draw(
     ctx.fillText(`Tank empty! You scored ${state.score}`, WIDTH / 2, HEIGHT / 2);
     ctx.fillStyle = colors.text;
     ctx.font = canvasFont('body');
-    ctx.fillText('Click to play again', WIDTH / 2, HEIGHT / 2 + 40);
+    ctx.fillText('Click or press Enter to play again', WIDTH / 2, HEIGHT / 2 + 40);
+  }
+
+  if (focused) {
+    ctx.strokeStyle = colors.accent;
+    ctx.lineWidth = 4;
+    ctx.strokeRect(2, 2, WIDTH - 4, HEIGHT - 4);
   }
 }
 
@@ -209,6 +263,11 @@ export const waterCannon: CarnivalGame = {
     if (!ctx) throw new Error('Canvas 2D is not available');
     canvas.width = WIDTH;
     canvas.height = HEIGHT;
+    canvas.tabIndex = 0;
+    canvas.setAttribute(
+      'aria-label',
+      `Water Cannon. ${KEY_HINT}, Enter to play again. The mouse works too.`,
+    );
 
     let state = createState();
     let scoreRecorded = false;
@@ -231,8 +290,35 @@ export const waterCannon: CarnivalGame = {
         fire(state, aim.x, aim.y);
       }
     };
+    const turning = { left: false, right: false };
+    let focused = document.activeElement === canvas;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        turning[event.key === 'ArrowLeft' ? 'left' : 'right'] = true;
+        event.preventDefault();
+      } else if (event.key === ' ' || event.key === 'Enter') {
+        event.preventDefault();
+        if (pressKey(state, event.key, event.repeat, aim) === 'restart') {
+          state = createState();
+          scoreRecorded = false;
+        }
+      }
+    };
+    const onKeyUp = (event: KeyboardEvent) => {
+      if (event.key === 'ArrowLeft') turning.left = false;
+      if (event.key === 'ArrowRight') turning.right = false;
+    };
+    const onFocus = () => (focused = true);
+    const onBlur = () => {
+      focused = false;
+      turning.left = turning.right = false;
+    };
     canvas.addEventListener('pointermove', onMove);
     canvas.addEventListener('pointerdown', onDown);
+    canvas.addEventListener('keydown', onKeyDown);
+    canvas.addEventListener('keyup', onKeyUp);
+    canvas.addEventListener('focus', onFocus);
+    canvas.addEventListener('blur', onBlur);
 
     let frame = 0;
     let last = performance.now();
@@ -240,12 +326,14 @@ export const waterCannon: CarnivalGame = {
       // Cap the step so a background tab doesn't teleport everything.
       const dt = Math.min((time - last) / 1000, 0.05);
       last = time;
+      const direction = Number(turning.right) - Number(turning.left);
+      if (direction !== 0) Object.assign(aim, turnAim(aim, direction, dt));
       step(state, dt);
       if (state.phase === 'over' && !scoreRecorded) {
         recordScore(waterCannon.id, state.score);
         scoreRecorded = true;
       }
-      draw(ctx, state, aim);
+      draw(ctx, state, aim, focused);
       frame = requestAnimationFrame(loop);
     };
     frame = requestAnimationFrame(loop);
@@ -254,6 +342,10 @@ export const waterCannon: CarnivalGame = {
       cancelAnimationFrame(frame);
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerdown', onDown);
+      canvas.removeEventListener('keydown', onKeyDown);
+      canvas.removeEventListener('keyup', onKeyUp);
+      canvas.removeEventListener('focus', onFocus);
+      canvas.removeEventListener('blur', onBlur);
     };
   },
 };
