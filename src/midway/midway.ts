@@ -142,7 +142,6 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
 
   const play = (booth: BoothSlot | undefined) => {
     if (!booth?.gameId) return;
-    returnTo = { x: player.x, y: player.y };
     options.onPlay(booth.gameId);
   };
 
@@ -441,6 +440,8 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
       if (booth) walkToBooth(booth);
     },
     stop() {
+      // Every way out of the midway (E, the booth card, the booth list) ends here.
+      returnTo = { x: player.x, y: player.y };
       cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener('keydown', onKeyDown);
