@@ -135,6 +135,9 @@ You often work on an issue with nobody around to answer questions.
 
 ## Skills
 
+- [Water Cannon rounds](skills/water-cannon-rounds/SKILL.md) covers shots, scoring and the last shot in flight.
+- [Scores and prizes](skills/carnival-scores-and-prizes/SKILL.md) covers rankings, ties, storage and prize thresholds.
+- [Midway booth access](skills/midway-booth-access/SKILL.md) covers playable booths, placeholders and unknown game routes.
 - `skills/add-carnival-game/SKILL.md`: how to add a new game to the midway.
 - `skills/verify-carnival-change/SKILL.md`: how to check a bug fix or a new
   game before handing it off, with a Passed, Failed or Unverified report.
