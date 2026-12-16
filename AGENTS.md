@@ -125,7 +125,7 @@ You often work on an issue with nobody around to answer questions.
 - **If something is unclear,** pick the simplest reading that keeps the house
   rules, and say which reading you picked in the pull request.
 - **Leave these alone** unless the issue asks for them: `.github/`, `tessl.json`,
-  `.tessl/` and `package-lock.json`.
+  `.tessl/`, `.tessl-code-review.yml`, `review-lenses/` and `package-lock.json`.
 - **Don't add dependencies.** `npm ci` has to stay quick, and the cloud machine
   can't install system packages.
 - **Before you finish,** run `npm run format`, then `npm run check`, and make
